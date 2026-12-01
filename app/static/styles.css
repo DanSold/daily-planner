@@ -67,3 +67,18 @@ h1 {
     margin-bottom: 0;
     color: #596579;
 }
+
+.task-done {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.date-nav {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.inline-form {
+    display: inline;
+}

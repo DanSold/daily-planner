@@ -1,68 +1,48 @@
 from typing import Annotated
 
-from fastapi import (
-    APIRouter,
-    Depends,
-    Form,
-    HTTPException,
-    Request,
-    Response,
-    status,
-)
+from fastapi import APIRouter, Depends, Form, Request, status
+from fastapi.responses import HTMLResponse, RedirectResponse
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_session
+from app.dependencies import get_current_user, get_current_user_or_none
+from app.models import User
 from app.schemas.auth import LoginInput, RegisterInput, UserPublic
-from app.services.users import (
-    EmailAlreadyRegisteredError,
-    register_user,
-)
 from app.services.sessions import (
     InvalidCredentialsError,
     authenticate_user,
     create_user_session,
     delete_user_session,
 )
-from app.config import settings
-from app.dependencies import get_current_user
-from app.models import User
+from app.services.users import EmailAlreadyRegisteredError, register_user
+from app.templating import templates
 
 router = APIRouter(tags=["Authentication"])
 
+OptionalUser = Annotated[User | None, Depends(get_current_user_or_none)]
+DbSession = Annotated[AsyncSession, Depends(get_session)]
 
-@router.post(
-    "/register",
-    response_model=UserPublic,
-    status_code=status.HTTP_201_CREATED,
-)
-async def register(
-        data: Annotated[RegisterInput, Form()],
-        session: Annotated[AsyncSession, Depends(get_session)],
+
+def render(
+    request: Request,
+    name: str,
+    title: str,
+    status_code: int = 200,
+    **context,
 ):
-    try:
-        return await register_user(session, data)
-    except EmailAlreadyRegisteredError:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="An account with this email already exists.",
-        ) from None
+    return templates.TemplateResponse(
+        request=request,
+        name=name,
+        status_code=status_code,
+        context={"page_title": title, "user": None, **context},
+    )
 
-@router.post("/login", response_model=UserPublic)
-async def login(
-    data: Annotated[LoginInput, Form()],
-    response: Response,
-    session: Annotated[AsyncSession, Depends(get_session)],
-):
-    try:
-        user = await authenticate_user(session, data)
-    except InvalidCredentialsError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password.",
-        ) from None
 
+async def start_session(session: AsyncSession, user: User) -> RedirectResponse:
     token = await create_user_session(session, user)
-
+    response = RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
     response.set_cookie(
         key=settings.session_cookie_name,
         value=token,
@@ -72,28 +52,102 @@ async def login(
         samesite="lax",
         path="/",
     )
-
-    return user
-
-
-@router.get("/me", response_model=UserPublic)
-async def me(
-    current_user: Annotated[User, Depends(get_current_user)],
-):
-    return current_user
+    return response
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(
+@router.get("/register", response_class=HTMLResponse)
+async def register_page(request: Request, user: OptionalUser):
+    if user is not None:
+        return RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
+    return render(request, "register.html", "Register")
+
+
+@router.post("/register")
+async def register(
     request: Request,
-    session: Annotated[AsyncSession, Depends(get_session)],
+    session: DbSession,
+    display_name: Annotated[str, Form()] = "",
+    email: Annotated[str, Form()] = "",
+    password: Annotated[str, Form()] = "",
 ):
+    form = {"display_name": display_name, "email": email}
+
+    try:
+        data = RegisterInput(
+            display_name=display_name,
+            email=email,
+            password=password,
+        )
+    except ValidationError:
+        return render(
+            request,
+            "register.html",
+            "Register",
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            error=(
+                "Check your details: the name must be 1-100 characters, "
+                "the email must be valid, and the password must be "
+                "15-128 characters."
+            ),
+            form=form,
+        )
+
+    try:
+        user = await register_user(session, data)
+    except EmailAlreadyRegisteredError:
+        return render(
+            request,
+            "register.html",
+            "Register",
+            status.HTTP_409_CONFLICT,
+            error="An account with this email already exists.",
+            form=form,
+        )
+
+    return await start_session(session, user)
+
+
+@router.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request, user: OptionalUser):
+    if user is not None:
+        return RedirectResponse("/", status_code=status.HTTP_303_SEE_OTHER)
+    return render(request, "login.html", "Log in")
+
+
+@router.post("/login")
+async def login(
+    request: Request,
+    session: DbSession,
+    email: Annotated[str, Form()] = "",
+    password: Annotated[str, Form()] = "",
+):
+    error = "Invalid email or password."
+    form = {"email": email}
+
+    try:
+        data = LoginInput(email=email, password=password)
+        user = await authenticate_user(session, data)
+    except (ValidationError, InvalidCredentialsError):
+        return render(
+            request,
+            "login.html",
+            "Log in",
+            status.HTTP_401_UNAUTHORIZED,
+            error=error,
+            form=form,
+        )
+
+    return await start_session(session, user)
+
+
+@router.post("/logout")
+async def logout(request: Request, session: DbSession):
     token = request.cookies.get(settings.session_cookie_name)
 
     if token:
         await delete_user_session(session, token)
 
-    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response = RedirectResponse("/login", status_code=status.HTTP_303_SEE_OTHER)
     response.delete_cookie(
         key=settings.session_cookie_name,
         path="/",
@@ -102,3 +156,8 @@ async def logout(
         samesite="lax",
     )
     return response
+
+
+@router.get("/me", response_model=UserPublic)
+async def me(current_user: Annotated[User, Depends(get_current_user)]):
+    return current_user

@@ -1,18 +1,14 @@
-from pathlib import Path
-
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 
+from app.dependencies import LoginRequired
 from app.routers.auth import router as auth_router
-
-BASE_DIR = Path(__file__).resolve().parent
+from app.routers.tasks import router as tasks_router
+from app.templating import BASE_DIR
 
 app = FastAPI(title="Daily Planner")
-
-app.include_router(auth_router)
 
 app.mount(
     "/static",
@@ -20,9 +16,13 @@ app.mount(
     name="static",
 )
 
-templates = Jinja2Templates(
-    directory=str(BASE_DIR / "templates"),
-)
+app.include_router(auth_router)
+app.include_router(tasks_router)
+
+
+@app.exception_handler(LoginRequired)
+async def handle_login_required(request: Request, exc: LoginRequired):
+    return RedirectResponse("/login", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @app.exception_handler(RequestValidationError)
@@ -39,37 +39,9 @@ async def handle_validation_error(
         for error in exc.errors()
     ]
 
-    return JSONResponse(
-        status_code=422,
-        content={"detail": errors},
-    )
-
-
-@app.get("/", response_class=HTMLResponse)
-async def home(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="planner.html",
-        context={"page_title": "Daily Planner"},
-    )
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 @app.get("/health")
 async def health():
     return {"status": "ok"}
-
-@app.get("/login", response_class=HTMLResponse)
-async def login_page(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="login.html",
-        context={"page_title": "Log in"},
-    )
-
-@app.get("/register", response_class=HTMLResponse)
-async def register_page(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="register.html",
-        context={"page_title": "Register"},
-    )
