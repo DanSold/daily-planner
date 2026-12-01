@@ -7,24 +7,29 @@
     <p class="subtitle">Please fill in the details below to create your account.</p>
    
 
-    <form method="post" action="/register" class="form-stack">
-            <label for ="email">Email</label>
+<form method="post" action="/register" class="form-stack">
+    <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email"
+               value="{{ form.email if form else '' }}"
+               placeholder="test@example.com" required>
+    </div>
 
-            <input type="text" id="email" name="email" placeholder="test@example.com" required>
-        </div>
+    <div class="form-group">
+        <label for="display_name">Display name</label>
+        <input type="text" id="display_name" name="display_name"
+               value="{{ form.display_name if form else '' }}"
+               maxlength="100" placeholder="e.g. Alex Johnson" required>
+    </div>
 
-        <div class="form-group">
-            <label for="display_name">Display Name</label>
-            <input type="text" id="display_name" name="display_name" placeholder="e.g. Alex Johnson" required>
-        </div>
+    <div class="form-group">
+        <label for="password">Password (15-128 characters)</label>
+        <input type="password" id="password" name="password"
+               minlength="15" maxlength="128" required>
+    </div>
 
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Enter your password" required>
-        </div>
-
-        <button type="submit" class="btn btn-primary">New account</button>
-    </form>
+    <button type="submit" class="btn btn-primary">Create account</button>
+</form>
 
     <p class="auth-switch">Already have an account? <a href="/login">Log in here</a></p>
 </section>
