@@ -3,29 +3,57 @@
 {% block content %}
 <section class="planner">
     <h1>Your daily tasks</h1>
-    <p class="subtitle">A simple space to organize your day.</p>
 
-    <form method="post" action="/add_task" class="form-stack">
-        <input type="text" name="title" placeholder="Task title" required>
+    <nav class="date-nav">
+        <a class="btn" href="/?date={{ prev_date.isoformat() }}">&larr; Previous</a>
+        <strong>{{ selected_date.strftime("%A, %d %B %Y") }}</strong>
+        <a class="btn" href="/?date={{ next_date.isoformat() }}">Next &rarr;</a>
+        {% if selected_date != today %}
+            <a class="btn" href="/">Today</a>
+        {% endif %}
+    </nav>
+
+    <form method="post" action="/tasks" class="form-stack">
+        <input type="hidden" name="task_date" value="{{ selected_date.isoformat() }}">
+        <input type="text" name="title" maxlength="200"
+               placeholder="Task title" required>
         <button type="submit" class="btn btn-primary">Add task</button>
     </form>
 
     {% if tasks %}
-        <ul class="task-list">
-            {% for task in tasks %}
-                <li class="task-item">
-                    <span class="task-title">{{ task.title }}</span>
-                    <form method="post" action="/delete_task/{{ task.id }}" class="delete-form">
-                        <button type="submit" class="btn btn-delete">Delete</button>
-                    </form>
-                </li>
-            {% endfor %}
-        </ul>
+    <ul class="task-list">
+        {% for task in tasks %}
+        <li class="task-item">
+            <form method="post" action="/tasks/{{ task.id }}/toggle">
+                <button type="submit" class="btn">
+                    {{ "Undo" if task.is_completed else "Done" }}
+                </button>
+            </form>
+
+            <span class="task-title{% if task.is_completed %} task-done{% endif %}">
+                {{ task.title }}
+            </span>
+
+            <details>
+                <summary>Edit</summary>
+                <form method="post" action="/tasks/{{ task.id }}/edit">
+                    <input type="text" name="title" maxlength="200"
+                           value="{{ task.title }}" required>
+                    <button type="submit" class="btn">Save</button>
+                </form>
+            </details>
+
+            <form method="post" action="/tasks/{{ task.id }}/delete">
+                <button type="submit" class="btn btn-delete">Delete</button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
     {% else %}
-        <div class="empty-state">
-            <h2>Your planner starts here</h2>
-            <p>Add your first task using the form above.</p>
-        </div>
+    <div class="empty-state">
+        <h2>No tasks for this day</h2>
+        <p>Add your first task above.</p>
+    </div>
     {% endif %}
 </section>
 {% endblock %}
