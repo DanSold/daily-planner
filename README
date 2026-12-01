@@ -16,7 +16,46 @@ Tasks have a date but no scheduled time.
 Incomplete tasks are not automatically moved to another date.
 Search and task priorities are optional features to be added after the core functionality is complete.
 
-## Local Setup
+## Running with Docker
+
+The quickest way to run the whole application (web app and database).
+Requirements: Docker with Docker Compose.
+
+1. Copy `.env.example` to `.env` and set a local database password.
+
+2. Build and start the application and PostgreSQL:
+
+   ```bash
+   docker compose up --build
+   ```
+
+3. Open http://127.0.0.1:8000/
+
+On startup the `web` container applies the database migrations
+(`alembic upgrade head`) and then starts the server.
+
+Stop the containers with `Ctrl+C`. To remove the containers and keep the
+database data:
+
+```bash
+docker compose down
+```
+
+Notes:
+
+- The `.env` file is not copied into the image. `compose.yaml` passes the
+  settings to the container as environment variables.
+- Inside Docker Compose the application connects to PostgreSQL at host `db`.
+  `POSTGRES_PORT` in `.env` only changes the port that PostgreSQL uses
+  on your computer (`127.0.0.1`).
+- Keep `SESSION_COOKIE_SECURE=false` for local `http://` development.
+  Set it to `true` only when the site is served over HTTPS.
+- After changing the code, run `docker compose up --build` again.
+
+## Local Setup (without Docker for the application)
+
+Use this setup when you want to run the application directly with Python,
+for example for development with auto-reload. PostgreSQL still runs in Docker.
 
 Requirements: Python 3.14 and Docker with Docker Compose.
 
@@ -42,7 +81,7 @@ Requirements: Python 3.14 and Docker with Docker Compose.
 
 3. Copy `.env.example` to `.env` and set a local database password.
 
-4. Start PostgreSQL and check that the container is healthy:
+4. Start only PostgreSQL and check that the container is healthy:
 
    ```bash
    docker compose up -d db
@@ -77,6 +116,9 @@ To stop PostgreSQL without deleting its data:
 docker compose down
 ```
 
+Do not run this setup and `docker compose up --build` at the same time:
+both use port 8000.
+
 Do not commit `.env`. Do not use the local development credentials
 for a public deployment.
 
@@ -100,18 +142,12 @@ List the latest migration revisions:
 python -m alembic heads
 ```
 
-## Apply Database Migrations
+There must be exactly one head.
 
-After starting PostgreSQL, apply the database migrations:
+Apply the database migrations:
 
 ```bash
 python -m alembic upgrade head
-```
-
-Check the current database revision:
-
-```bash
-python -m alembic current
 ```
 
 Check whether model changes require a new migration:
@@ -120,98 +156,24 @@ Check whether model changes require a new migration:
 python -m alembic check
 ```
 
-The initial migration creates the users and tasks tables,
-including the task owner foreign key and task indexes.
+The migrations create the users, tasks, and user sessions tables, including
+the task owner foreign key (with cascading delete) and task indexes.
 
 Do not put database credentials in alembic.ini.
 
-## User Registration
+## Pages and Routes
 
-The application provides a registration endpoint:
+| Route | Description |
+|---|---|
+| `GET /` | Planner for the selected day (requires login) |
+| `GET /register`, `POST /register` | Registration page and form |
+| `GET /login`, `POST /login` | Login page and form |
+| `POST /logout` | Ends the session |
+| `GET /me` | Returns the current user as JSON |
+| `GET /health` | Health check |
 
-```text
-POST /register
-```
-
-It accepts form fields using `application/x-www-form-urlencoded`:
-
-- `display_name`: 1–100 characters after trimming outer whitespace.
-- `email`: a valid email address, stored in lowercase.
-- `password`: 15–128 characters.
-
-Passwords are hashed before being stored.
-
-Response statuses:
-
-- `201 Created`: the account was created.
-- `409 Conflict`: the email address is already registered.
-- `422 Unprocessable Entity`: the submitted data is invalid.
-
-Successful responses do not include passwords or password hashes.
-Validation responses omit submitted input values.
-
-Registration does not log the user in or create a session.
-
-To test registration locally, start the application and open:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-Use test credentials only.
-
-## Login and Sessions
-
-The application uses server-side sessions stored in PostgreSQL.
-
-| Endpoint | Description | Response statuses |
-|---|---|---|
-| `POST /login` | Checks the email and password and starts a session | `200 OK`, `401 Unauthorized`, `422 Unprocessable Entity` |
-| `GET /me` | Returns the currently logged-in user | `200 OK`, `401 Unauthorized` |
-| `POST /logout` | Ends the current session | `204 No Content` |
-
-`POST /login` accepts form fields using `application/x-www-form-urlencoded`:
-
-- `email`: the registered email address (case-insensitive).
-- `password`: the account password.
-
-An unknown email address and a wrong password return the same
-`401` message: `Invalid email or password.`
-
-How sessions work:
-
-- After a successful login, the browser receives a `planner_session` cookie
-  that contains a random session token.
-- The cookie is `HttpOnly`, uses `SameSite=Lax`, and is valid for 7 days.
-- Only a SHA-256 hash of the token is stored in the `user_sessions` table.
-  The token itself is never stored.
-- A session is rejected after its expiration time, even if the browser
-  still sends the cookie.
-- Logging out deletes the session from the database and removes the cookie.
-  Logging out without a session also returns `204`.
-
-Protected routes use the `get_current_user` dependency from
-`app/dependencies.py`. It returns `401 Unauthorized` when there is no valid
-session.
-
-### Session Settings
-
-| Variable | Default | Description |
-|---|---|---|
-| `SESSION_COOKIE_SECURE` | `false` | Send the cookie over HTTPS only. Keep `false` for local `http://` development. Must be `true` in a public deployment. |
-| `SESSION_COOKIE_NAME` | `planner_session` | Name of the session cookie. |
-| `SESSION_LIFETIME_DAYS` | `7` | Session lifetime in days (1–30). |
-
-### Testing Login Locally
-
-1. Start the application and open http://127.0.0.1:8000/docs.
-2. Register a user with `POST /register`.
-3. Log in with `POST /login`. The browser stores the session cookie.
-4. Call `GET /me`. It returns the logged-in user.
-5. Call `POST /logout`, then `GET /me` again. It returns `401`.
-
-CSRF protection is not implemented yet. It will be added together with
-the HTML login and registration pages.
+Pages that require a login redirect anonymous users to `/login`.
+Logged-in users who open `/login` or `/register` are redirected to `/`.
 
 ## Inspecting the Local Database
 
@@ -253,6 +215,14 @@ FROM user_sessions;
 
 `hash_length` should be `64`.
 
+View tasks:
+
+```sql
+SELECT id, user_id, title, task_date, is_completed
+FROM tasks
+ORDER BY task_date, id;
+```
+
 Exit `psql` with `\q`, then exit the container shell with `exit`.
 
 ### Resetting the Local Database
@@ -264,11 +234,16 @@ database data, including users, tasks, and sessions:
 docker compose down -v
 ```
 
-After a reset, start PostgreSQL again and reapply the migrations:
+After a reset:
 
-```bash
-docker compose up -d db
-python -m alembic upgrade head
-```
+- With Docker, run `docker compose up --build`. The migrations are applied
+  automatically.
+- With the local setup, start PostgreSQL again and reapply the migrations:
 
-Use `docker compose down` (without `-v`) to stop PostgreSQL and keep the data.
+  ```bash
+  docker compose up -d db
+  python -m alembic upgrade head
+  ```
+
+Use `docker compose down` (without `-v`) to stop the containers and keep
+the data.
