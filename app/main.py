@@ -57,3 +57,19 @@ async def home(request: Request):
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+@app.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={"page_title": "Log in"},
+    )
+
+@app.get("/register", response_class=HTMLResponse)
+async def register_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="register.html",
+        context={"page_title": "Register"},
+    )

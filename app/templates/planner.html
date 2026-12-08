@@ -5,9 +5,30 @@
     <h1>Your daily tasks</h1>
     <p class="subtitle">A simple space to organize your day.</p>
 
-    <div class="empty-state">
-        <h2>Your planner starts here</h2>
-        <p>Task management is coming soon.</p>
-    </div>
+    <form method="post" action="/add_task" class="form-stack">
+        input type="text" name="title" placeholder="Task title" required>
+        <button type="submit" class="btn btn-primary"></button>
+    </form>
+    {%if tasks %}    
+    <ul class="task-list">
+        {% for task in tasks %}
+            <li class="task-item">
+                <span class="task-title">{{ task.title }}</span>
+                <form method="post" action="/delete_task/{{ task.id }}" class="delete-form">
+                    <button type="submit" class="btn btn-delete">Delete</button>
+                </form>
+            </li>
+        
+            </ul>
+
+        {% else %}
+        <div class="empty-state">
+            <h2>Your planner starts here</h2>
+            <p>Task management is coming soon.</p>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    
 </section>
 {% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card auth-card">
+    <h1>Register</h1>
+    <p class="subtitle">Welcome to your new account!</p>
+    <p class="subtitle">Please fill in the details below to create your account.</p>
+   
+
+    <form method="post" action="/register" class="form-stack">
+            <label for ="email">Email</label>
+
+            <input type="text" id="email" name="email" placeholder="test@example.com" required>
+        </div>
+
+        <div class="form-group">
+            <label for="display_name">Display Name</label>
+            <input type="text" id="display_name" name="display_name" placeholder="e.g. Alex Johnson" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">New account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="/login">Log in here</a></p>
+</section>
+{% endblock %}
