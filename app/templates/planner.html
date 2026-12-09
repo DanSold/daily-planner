@@ -1,59 +1,86 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="planner">
-    <h1>Your daily tasks</h1>
+<section class="planner planner-wrap">
+  <div class="hero-eyebrow">A LITTLE FOCUS, EVERY DAY</div>
+  <h1 class="hero-title">Your day, made simpler.</h1>
+  <p class="hero-subtitle">A little planning. A little progress. Room to breathe.</p>
 
-    <nav class="date-nav">
-        <a class="btn" href="/?date={{ prev_date.isoformat() }}">&larr; Previous</a>
-        <strong>{{ selected_date.strftime("%A, %d %B %Y") }}</strong>
-        <a class="btn" href="/?date={{ next_date.isoformat() }}">Next &rarr;</a>
-        {% if selected_date != today %}
-            <a class="btn" href="/">Today</a>
-        {% endif %}
-    </nav>
-
-    <form method="post" action="/tasks" class="form-stack">
-        <input type="hidden" name="task_date" value="{{ selected_date.isoformat() }}">
-        <input type="text" name="title" maxlength="200"
-               placeholder="Task title" required>
-        <button type="submit" class="btn btn-primary">Add task</button>
-    </form>
-
-    {% if tasks %}
-    <ul class="task-list">
-        {% for task in tasks %}
-        <li class="task-item">
-            <form method="post" action="/tasks/{{ task.id }}/toggle">
-                <button type="submit" class="btn">
-                    {{ "Undo" if task.is_completed else "Done" }}
-                </button>
-            </form>
-
-            <span class="task-title{% if task.is_completed %} task-done{% endif %}">
-                {{ task.title }}
-            </span>
-
-            <details>
-                <summary>Edit</summary>
-                <form method="post" action="/tasks/{{ task.id }}/edit">
-                    <input type="text" name="title" maxlength="200"
-                           value="{{ task.title }}" required>
-                    <button type="submit" class="btn">Save</button>
-                </form>
-            </details>
-
-            <form method="post" action="/tasks/{{ task.id }}/delete">
-                <button type="submit" class="btn btn-delete">Delete</button>
-            </form>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <div class="empty-state">
-        <h2>No tasks for this day</h2>
-        <p>Add your first task above.</p>
+  <!-- 日期导航 -->
+  <div class="date-bar">
+    <div>
+      <div class="date-label">{{ "Today" if selected_date == today else "Selected Day" }}</div>
+      <div class="date-full">{{ selected_date.strftime("%A, %B %d, %Y") }}</div>
     </div>
-    {% endif %}
+    <nav class="date-nav">
+      <a class="btn" href="/?date={{ prev_date.isoformat() }}">&lt;</a>
+      <a class="btn" href="/">Today</a>
+      <a class="btn" href="/?date={{ next_date.isoformat() }}">&gt;</a>
+    </nav>
+  </div>
+
+  <!-- 添加任务卡片 -->
+  <div class="planner-card">
+    <div class="card-header">+ Add a task</div>
+    <form method="post" action="/tasks">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" maxlength="200" placeholder="What would you like to get done?" required>
+      </div>
+      <div class="form-footer">
+        <div class="form-group date-input-wrap" style="margin-bottom: 0;">
+          <label for="task_date">Date</label>
+          <input type="date" id="task_date" name="task_date" value="{{ selected_date.isoformat() }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Add task</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 任务列表与完成统计 -->
+  {% set total_tasks = tasks | length %}
+  {% set completed_tasks = tasks | selectattr("is_completed") | list | length %}
+
+  <div class="tasks-header">
+    <div class="tasks-title-wrap">
+      <span>Your tasks</span>
+      <span class="tasks-badge">{{ total_tasks }}</span>
+    </div>
+    <div class="tasks-progress">{{ completed_tasks }} of {{ total_tasks }} completed</div>
+  </div>
+
+  {% if tasks %}
+  <ul class="task-list">
+    {% for task in tasks %}
+    <li class="task-item">
+      <div class="task-left">
+        <form method="post" action="/tasks/{{ task.id }}/toggle" style="margin: 0;">
+          <button type="submit" class="btn">
+            {{ "✓" if task.is_completed else "○" }}
+          </button>
+        </form>
+        <span class="task-title{% if task.is_completed %} task-done{% endif %}">
+          {{ task.title }}
+        </span>
+      </div>
+
+      <div class="task-actions">
+        <details>
+          <summary class="btn">Edit</summary>
+          <form method="post" action="/tasks/{{ task.id }}/edit" class="edit-inline">
+            <input type="text" name="title" maxlength="200" value="{{ task.title }}" required>
+            <button type="submit" class="btn">Save</button>
+          </form>
+        </details>
+        <form method="post" action="/tasks/{{ task.id }}/delete" style="margin: 0;">
+          <button type="submit" class="btn">Delete</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No tasks for this day yet.</p>
+  {% endif %}
 </section>
 {% endblock %}
