@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, status, Query
@@ -83,8 +83,6 @@ async def render_planner(
             "user": user,
             "tasks": tasks,
             "selected_date": selected_date,
-            "prev_date": selected_date - timedelta(days=1),
-            "next_date": selected_date + timedelta(days=1),
             "today": today,
             "error": error,
             "calendar_weeks": build_weeks(selected_date, today, counts),

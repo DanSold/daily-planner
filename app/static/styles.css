@@ -136,83 +136,7 @@ body {
     margin: 0 0 32px 0;
 }
 
-/* Date Bar & Capsule Picker */
-.date-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 28px;
-}
-
-.date-label-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.date-label {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.date-picker-capsule {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border: 1.5px solid var(--mint-brand);
-    border-radius: 999px;
-    background: #ffffff;
-    cursor: pointer;
-    position: relative;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-primary);
-    box-shadow: 0 2px 6px rgba(0, 168, 132, 0.08);
-}
-
-.date-picker-capsule:hover {
-    background: #f7fdfb;
-}
-
-.date-picker-capsule .icon-calendar {
-    width: 15px;
-    height: 15px;
-    color: var(--text-primary);
-}
-
-.date-picker-capsule .icon-chevron {
-    width: 12px;
-    height: 12px;
-    color: var(--text-muted);
-}
-
-.native-date-hidden {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: 0;
-    height: 0;
-}
-
-.date-picker-capsule input[type="date"] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-    pointer-events: auto;
-}
-
-.date-arrows {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
+/* Arrow buttons (calendar navigation) */
 .btn-arrow {
     display: inline-flex;
     align-items: center;
@@ -539,8 +463,8 @@ body {
 .btn-today:hover {
     border-color: var(--mint-brand);
     color: var(--mint-brand);
-    background: #f7fdfb;
-    box-shadow: 0 2px 6px rgba(0, 168, 132, 0.12);
+    background: var(--mint-card-bg);
+    box-shadow: 0 2px 6px var(--mint-glow);
 }
 
 /* Auth Layout & Card */
@@ -980,7 +904,6 @@ html[data-theme="dark"] #theme-toggle .theme-icon-moon {
 
 /* Dark theme: календар, навігація та редагування */
 html[data-theme="dark"] .planner :is(
-    .date-picker-capsule,
     .btn-today,
     .btn-arrow,
     .btn-edit,
@@ -993,8 +916,6 @@ html[data-theme="dark"] .planner :is(
 }
 
 html[data-theme="dark"] .planner :is(
-    .date-picker-capsule:hover,
-    .date-picker-capsule:focus-within,
     .btn-today:hover,
     .btn-arrow:hover,
     .btn-edit:hover,
@@ -1003,14 +924,6 @@ html[data-theme="dark"] .planner :is(
     background: var(--dm-hover);
     border-color: var(--dm-accent);
     color: var(--dm-accent);
-}
-
-html[data-theme="dark"] .planner .date-picker-capsule .icon-calendar {
-    color: var(--dm-accent);
-}
-
-html[data-theme="dark"] .planner .date-picker-capsule .icon-chevron {
-    color: var(--dm-muted);
 }
 
 /* Темна плашка редагування, без білої облямівки */
@@ -1066,6 +979,7 @@ html[data-theme="dark"] .error-page .error-page-code {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-bottom: 14px;
     padding: 0 4px;
 }
@@ -1090,6 +1004,7 @@ html[data-theme="dark"] .error-page .error-page-code {
 
 .calendar-nav {
     display: flex;
+    align-items: center;
     gap: 8px;
 }
 
@@ -1247,11 +1162,6 @@ html[data-theme="dark"] .error-page .error-page-code {
         font-size: 30px;
     }
 
-    .date-bar {
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-
     .new-task-inline-form {
         flex-direction: column;
         align-items: stretch;
@@ -1277,6 +1187,28 @@ html[data-theme="dark"] .error-page .error-page-code {
 
     .month-calendar {
         padding: 14px 10px 10px;
+    }
+
+    .calendar-head {
+        gap: 8px;
+        padding: 0 2px;
+    }
+
+    .calendar-title {
+        gap: 6px;
+        font-size: 17px;
+    }
+
+    .calendar-year {
+        font-size: 13px;
+    }
+
+    .calendar-nav {
+        gap: 6px;
+    }
+
+    .calendar-nav .btn-today {
+        padding: 0 10px;
     }
 
     .calendar-grid {
@@ -1397,10 +1329,6 @@ html[data-accent] .btn-primary:hover {
 
 html[data-accent] .tasks-badge {
     background: var(--mint-card-bg);
-}
-
-html[data-accent] .date-picker-capsule {
-    box-shadow: 0 2px 6px var(--mint-glow);
 }
 
 html[data-theme="dark"][data-accent] .tasks-badge {
