@@ -11,7 +11,7 @@ class RegisterInput(BaseModel):
     display_name: str = Field(min_length=1, max_length=100)
     email: EmailStr = Field(max_length=254)
     password: str = Field(
-        min_length=15,
+        min_length=8,
         max_length=128,
         repr=False,
         json_schema_extra={"format": "password"},

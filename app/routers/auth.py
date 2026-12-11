@@ -12,12 +12,16 @@ from app.models import User
 from app.schemas.auth import LoginInput, RegisterInput, UserPublic
 from app.services.sessions import (
     InvalidCredentialsError,
+    AccountLockedError,
     authenticate_user,
     create_user_session,
     delete_user_session,
 )
 from app.services.users import EmailAlreadyRegisteredError, register_user
 from app.templating import templates
+
+from datetime import datetime, UTC
+
 
 router = APIRouter(tags=["Authentication"])
 
@@ -121,19 +125,29 @@ async def login(
     email: Annotated[str, Form()] = "",
     password: Annotated[str, Form()] = "",
 ):
-    error = "Invalid email or password."
     form = {"email": email}
 
     try:
         data = LoginInput(email=email, password=password)
         user = await authenticate_user(session, data)
+    except AccountLockedError as exc:
+        now = datetime.now(UTC)
+        remaining_seconds = max(0, int((exc.locked_until - now).total_seconds()))
+        return render(
+            request,
+            "login.html",
+            "Log in",
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            lockout_seconds=remaining_seconds,
+            form=form,
+        )
     except (ValidationError, InvalidCredentialsError):
         return render(
             request,
             "login.html",
             "Log in",
             status.HTTP_401_UNAUTHORIZED,
-            error=error,
+            error="Invalid email or password.",
             form=form,
         )
 

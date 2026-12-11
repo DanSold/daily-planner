@@ -1,46 +1,102 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <script>
+        (() => {
+            let saved;
+            try {
+                saved = localStorage.getItem("daily-planner-theme");
+            } catch {
+                // Якщо сховище недоступне, використовуємо системну тему.
+            }
+
+            document.documentElement.dataset.theme =
+                saved === "dark" || saved === "light"
+                    ? saved
+                    : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        })();
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
     <title>{{ page_title | default("Daily Planner") }}</title>
 
     <link
-        rel="stylesheet"
-        href="{{ url_for('static', path='styles.css') }}"
+            rel="stylesheet"
+            href="{{ url_for('static', path='styles.css') }}"
     >
 </head>
 <body>
-    <header class="site-header">
-        <div class="container header-content">
-            <a class="brand" href="/">Daily Planner</a>
-            <nav class="main-nav">
-    {% if user %}
-        <a href="/">Planner</a>
-        <form method="post" action="/logout" class="inline-form">
-            <button type="submit" class="btn btn-link">
-                Log out ({{ user.display_name }})
+<header class="site-header">
+    <div class="container header-content">
+        <a class="brand" href="/">Daily Planner</a>
+        <nav class="main-nav">
+            <button id="theme-toggle" type="button"
+                    aria-label="Dark mode" aria-pressed="false" hidden>
+                <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/>
+                </svg>
+
+                <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z"/>
+                </svg>
             </button>
-        </form>
-    {% else %}
-        <a href="/login">Log in</a>
-        <a href="/register">Register</a>
+            {% if user %}
+                <form method="post" action="/logout" class="inline-form">
+                    <button type="submit" class="btn btn-link">
+                        Log out ({{ user.display_name }})
+                    </button>
+                </form>
+            {% else %}
+                <a href="/login" class="nav-btn nav-btn-ghost">Log in</a>
+                <a href="/register" class="nav-btn nav-btn-primary">Register</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    {% if demo_mode %}
+        <div class="demo-banner">Demo preview - displaying sample data (not connected to database).</div>
     {% endif %}
-</nav>
-        </div>
-    </header>
 
-    <main class="container">
-        {% if demo_mode %}
-            <div class="demo-banner">Demo preview - displaying sample data (not connected to database).</div>
-        {% endif %}
+    {% if error %}
+        <div class="error-banner">{{ error }}</div>
+    {% endif %}
 
-        {% if error %}
-            <div class="error-banner">{{error}}</div>
-        {% endif %}
+    {% block content %} {% endblock %}
+</main>
+<script>
+    (() => {
+        const button = document.getElementById("theme-toggle");
+        if (!button) return;
 
-        {% block content %} {% endblock %}
-    </main>
+        const root = document.documentElement;
+
+        function updateButton() {
+            button.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
+        }
+
+        button.addEventListener("click", () => {
+            const theme = root.dataset.theme === "dark" ? "light" : "dark";
+            root.dataset.theme = theme;
+            updateButton();
+
+            try {
+                localStorage.setItem("daily-planner-theme", theme);
+            } catch {
+                // Перемикач працюватиме, але вибір не збережеться.
+            }
+        });
+
+        updateButton();
+        button.hidden = false;
+    })();
+</script>
 </body>
 </html>
