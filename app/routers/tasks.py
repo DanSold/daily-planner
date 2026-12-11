@@ -79,7 +79,7 @@ async def render_planner(
         name="planner.html",
         status_code=status_code,
         context={
-            "page_title": "Daily Planner",
+            "page_title": "2Day",
             "user": user,
             "tasks": tasks,
             "selected_date": selected_date,

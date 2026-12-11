@@ -636,7 +636,7 @@ body {
     color: var(--mint-brand);
 }
 
-/* Кнопка Register */
+
 .nav-btn-primary {
     color: #ffffff !important;
     background: var(--mint-brand);
@@ -902,7 +902,7 @@ html[data-theme="dark"] #theme-toggle .theme-icon-moon {
     display: block;
 }
 
-/* Dark theme: календар, навігація та редагування */
+
 html[data-theme="dark"] .planner :is(
     .btn-today,
     .btn-arrow,
@@ -926,12 +926,12 @@ html[data-theme="dark"] .planner :is(
     color: var(--dm-accent);
 }
 
-/* Темна плашка редагування, без білої облямівки */
+
 html[data-theme="dark"] .planner .task-edit-form {
     box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
 }
 
-/* Видалення — червоний акцент без світлого фону */
+
 html[data-theme="dark"] .planner .btn-delete {
     background: #302221;
     border-color: #68403e;
@@ -1037,7 +1037,7 @@ html[data-theme="dark"] .error-page .error-page-code {
     animation: calendar-fade 0.3s ease-out both;
 }
 
-/* Плавна зміна місяця: напрямок береться з ?slide=prev|next */
+
 .calendar-grid[data-slide="next"] {
     animation-name: calendar-slide-next;
 }
@@ -1322,7 +1322,7 @@ html[data-accent="ocean"] {
     --dm-accent: #9cbcff;
 }
 
-/* Кнопки і бейджі, де колір був записаний напряму */
+
 html[data-accent] .btn-primary:hover {
     background: color-mix(in srgb, var(--mint-brand) 88%, #000);
 }

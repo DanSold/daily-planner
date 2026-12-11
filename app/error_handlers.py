@@ -19,7 +19,7 @@ def render_error(request: Request, status_code: int, heading: str, message: str)
         name="error.html",
         status_code=status_code,
         context={
-            "page_title": f"{status_code} · Daily Planner",
+            "page_title": f"{status_code} · 2Day",
             "status_code": status_code,
             "heading": heading,
             "message": message,

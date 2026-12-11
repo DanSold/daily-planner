@@ -37,7 +37,7 @@ async def authenticate_user(
     user = result.scalar_one_or_none()
     now = datetime.now(UTC)
 
-    # 1. Якщо юзера немає
+
     if user is None:
         await run_in_threadpool(
             verify_password,
@@ -47,12 +47,12 @@ async def authenticate_user(
         await session.rollback()
         raise InvalidCredentialsError()
 
-    # 2. Якщо акаунт уже заблокований
+
     if (
         user.login_locked_until is not None
         and user.login_locked_until > now
     ):
-        # ⚠️ КРИТИЧНО: зберігаємо значення в окрему змінну ДО rollback!
+
         locked_until_dt = user.login_locked_until
 
         await run_in_threadpool(
@@ -61,7 +61,7 @@ async def authenticate_user(
             DUMMY_PASSWORD_HASH,
         )
         await session.rollback()
-        # Передаємо збережену змінну, а не звертаємось до user після rollback
+
         raise AccountLockedError(locked_until_dt)
 
     # 3. Якщо час блокування минув — скидаємо блокування
@@ -69,14 +69,14 @@ async def authenticate_user(
         user.failed_login_attempts = 0
         user.login_locked_until = None
 
-    # 4. Перевірка пароля
+
     is_valid = await run_in_threadpool(
         verify_password,
         data.password,
         user.password_hash,
     )
 
-    # 5. Якщо пароль неправильний
+
     if not is_valid:
         user.failed_login_attempts += 1
 
@@ -90,7 +90,7 @@ async def authenticate_user(
         await session.commit()
         raise InvalidCredentialsError()
 
-    # 6. Успішний вхід
+
     user.failed_login_attempts = 0
     user.login_locked_until = None
     await session.commit()

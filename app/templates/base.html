@@ -7,7 +7,7 @@
             try {
                 saved = localStorage.getItem("daily-planner-theme");
             } catch {
-                // Якщо сховище недоступне, використовуємо системну тему.
+
             }
 
             document.documentElement.dataset.theme =
@@ -19,7 +19,7 @@
             try {
                 accent = localStorage.getItem("daily-planner-accent");
             } catch {
-                // Без сховища лишається стандартний м'ятний колір.
+
             }
             if (["violet", "rose", "amber", "ocean"].includes(accent)) {
                 document.documentElement.dataset.accent = accent;
@@ -29,7 +29,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-    <title>{{ page_title | default("Daily Planner") }}</title>
+    <title>{{ page_title | default("2Day") }}</title>
 
     <link
             rel="stylesheet"
@@ -39,7 +39,7 @@
 <body>
 <header class="site-header">
     <div class="container header-content">
-        <a class="brand" href="/">Daily Planner</a>
+        <a class="brand" href="/">2Day</a>
         <nav class="main-nav">
             <div class="accent-picker" role="radiogroup" aria-label="Accent color" hidden>
                 <button type="button" class="accent-swatch" role="radio" data-accent="mint"
