@@ -136,83 +136,7 @@ body {
     margin: 0 0 32px 0;
 }
 
-/* Date Bar & Capsule Picker */
-.date-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 28px;
-}
-
-.date-label-wrap {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.date-label {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.date-picker-capsule {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border: 1.5px solid var(--mint-brand);
-    border-radius: 999px;
-    background: #ffffff;
-    cursor: pointer;
-    position: relative;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-primary);
-    box-shadow: 0 2px 6px rgba(0, 168, 132, 0.08);
-}
-
-.date-picker-capsule:hover {
-    background: #f7fdfb;
-}
-
-.date-picker-capsule .icon-calendar {
-    width: 15px;
-    height: 15px;
-    color: var(--text-primary);
-}
-
-.date-picker-capsule .icon-chevron {
-    width: 12px;
-    height: 12px;
-    color: var(--text-muted);
-}
-
-.native-date-hidden {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-    width: 0;
-    height: 0;
-}
-
-.date-picker-capsule input[type="date"] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-    pointer-events: auto;
-}
-
-.date-arrows {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
+/* Arrow buttons (calendar navigation) */
 .btn-arrow {
     display: inline-flex;
     align-items: center;
@@ -539,8 +463,8 @@ body {
 .btn-today:hover {
     border-color: var(--mint-brand);
     color: var(--mint-brand);
-    background: #f7fdfb;
-    box-shadow: 0 2px 6px rgba(0, 168, 132, 0.12);
+    background: var(--mint-card-bg);
+    box-shadow: 0 2px 6px var(--mint-glow);
 }
 
 /* Auth Layout & Card */
@@ -712,7 +636,7 @@ body {
     color: var(--mint-brand);
 }
 
-/* Кнопка Register */
+
 .nav-btn-primary {
     color: #ffffff !important;
     background: var(--mint-brand);
@@ -978,9 +902,8 @@ html[data-theme="dark"] #theme-toggle .theme-icon-moon {
     display: block;
 }
 
-/* Dark theme: календар, навігація та редагування */
+
 html[data-theme="dark"] .planner :is(
-    .date-picker-capsule,
     .btn-today,
     .btn-arrow,
     .btn-edit,
@@ -993,8 +916,6 @@ html[data-theme="dark"] .planner :is(
 }
 
 html[data-theme="dark"] .planner :is(
-    .date-picker-capsule:hover,
-    .date-picker-capsule:focus-within,
     .btn-today:hover,
     .btn-arrow:hover,
     .btn-edit:hover,
@@ -1005,20 +926,12 @@ html[data-theme="dark"] .planner :is(
     color: var(--dm-accent);
 }
 
-html[data-theme="dark"] .planner .date-picker-capsule .icon-calendar {
-    color: var(--dm-accent);
-}
 
-html[data-theme="dark"] .planner .date-picker-capsule .icon-chevron {
-    color: var(--dm-muted);
-}
-
-/* Темна плашка редагування, без білої облямівки */
 html[data-theme="dark"] .planner .task-edit-form {
     box-shadow: 0 8px 24px rgb(0 0 0 / 30%);
 }
 
-/* Видалення — червоний акцент без світлого фону */
+
 html[data-theme="dark"] .planner .btn-delete {
     background: #302221;
     border-color: #68403e;
@@ -1050,4 +963,435 @@ html[data-theme="dark"] .planner .btn-delete:hover {
 
 html[data-theme="dark"] .error-page .error-page-code {
     color: var(--dm-accent);
+}
+/* ===== Month calendar ===== */
+.month-calendar {
+    margin-bottom: 32px;
+    padding: 20px 20px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-task);
+    overflow: hidden;
+}
+
+.calendar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 0 4px;
+}
+
+.calendar-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+.calendar-year {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-nav .btn-arrow:active {
+    transform: scale(0.92);
+}
+
+.calendar-weekdays,
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-weekdays {
+    padding-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.calendar-weekdays .is-weekend {
+    color: var(--mint-brand);
+}
+
+.calendar-grid {
+    gap: 6px;
+    animation: calendar-fade 0.3s ease-out both;
+}
+
+
+.calendar-grid[data-slide="next"] {
+    animation-name: calendar-slide-next;
+}
+
+.calendar-grid[data-slide="prev"] {
+    animation-name: calendar-slide-prev;
+}
+
+@keyframes calendar-fade {
+    from { opacity: 0; }
+}
+
+@keyframes calendar-slide-next {
+    from { opacity: 0; transform: translateX(28px) scale(0.98); }
+}
+
+@keyframes calendar-slide-prev {
+    from { opacity: 0; transform: translateX(-28px) scale(0.98); }
+}
+
+.calendar-day {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 0.82;
+    border-radius: 14px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition: transform 0.18s ease, background-color 0.18s ease,
+                box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.calendar-day-number {
+    transition: transform 0.18s ease;
+}
+
+.calendar-day:hover {
+    background: var(--mint-card-bg);
+    box-shadow: 0 6px 16px -6px var(--mint-glow);
+    color: var(--mint-brand);
+    transform: translateY(-2px);
+}
+
+.calendar-day:hover .calendar-day-number {
+    transform: scale(1.12);
+}
+
+.calendar-day:active {
+    transform: translateY(0) scale(0.95);
+}
+
+.calendar-day:focus-visible {
+    outline: 2px solid var(--mint-brand);
+    outline-offset: 2px;
+}
+
+.calendar-day.is-weekend {
+    color: var(--text-muted);
+}
+
+.calendar-day.is-outside {
+    color: #cbd5e1;
+}
+
+.calendar-day.is-today {
+    color: var(--mint-brand);
+    box-shadow: inset 0 0 0 1.5px var(--mint-brand);
+}
+
+.calendar-day.is-selected,
+.calendar-day.is-selected:hover {
+    background: var(--mint-brand);
+    color: #ffffff;
+    box-shadow: 0 8px 20px -6px var(--mint-glow);
+    transform: scale(1.04);
+}
+
+.calendar-dots {
+    position: absolute;
+    bottom: 14%;
+    display: flex;
+    gap: 3px;
+}
+
+.calendar-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--mint-brand);
+}
+
+.calendar-day.is-all-done .calendar-dot {
+    opacity: 0.4;
+}
+
+.calendar-day.is-selected .calendar-dot {
+    background: #ffffff;
+}
+
+@media (max-width: 560px) {
+    .site-header .container {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .main-nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .planner {
+        padding: 28px 18px;
+    }
+
+    .hero-title {
+        font-size: 30px;
+    }
+
+    .new-task-inline-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .new-task-inline-form .btn-primary {
+        justify-content: center;
+    }
+
+    .task-item {
+        flex-wrap: wrap;
+        padding: 14px 16px;
+    }
+
+    .task-left {
+        min-width: 0;
+        flex-basis: 100%;
+    }
+
+    .task-actions {
+        margin-left: auto;
+    }
+
+    .month-calendar {
+        padding: 14px 10px 10px;
+    }
+
+    .calendar-head {
+        gap: 8px;
+        padding: 0 2px;
+    }
+
+    .calendar-title {
+        gap: 6px;
+        font-size: 17px;
+    }
+
+    .calendar-year {
+        font-size: 13px;
+    }
+
+    .calendar-nav {
+        gap: 6px;
+    }
+
+    .calendar-nav .btn-today {
+        padding: 0 10px;
+    }
+
+    .calendar-grid {
+        gap: 3px;
+    }
+
+    .calendar-day {
+        aspect-ratio: 1;
+        border-radius: 11px;
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calendar-grid,
+    .calendar-day,
+    .calendar-day-number {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* Dark theme: календар місяця */
+html[data-theme="dark"] .month-calendar {
+    background: var(--dm-surface);
+    border-color: var(--dm-border);
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .calendar-title,
+html[data-theme="dark"] .calendar-day {
+    color: var(--dm-text);
+}
+
+html[data-theme="dark"] :is(.calendar-year, .calendar-day.is-weekend) {
+    color: var(--dm-muted);
+}
+
+html[data-theme="dark"] .calendar-weekdays {
+    color: #7d9488;
+}
+
+html[data-theme="dark"] .calendar-day.is-outside {
+    color: #55695e;
+}
+
+html[data-theme="dark"] .calendar-weekdays .is-weekend,
+html[data-theme="dark"] .calendar-day.is-today,
+html[data-theme="dark"] .calendar-day:hover {
+    color: var(--dm-accent);
+}
+
+html[data-theme="dark"] .calendar-day.is-today {
+    box-shadow: inset 0 0 0 1.5px var(--dm-accent);
+}
+
+html[data-theme="dark"] .calendar-day:hover {
+    background: var(--dm-hover);
+    box-shadow: 0 6px 16px -6px rgb(0 0 0 / 45%);
+}
+
+html[data-theme="dark"] .calendar-dot {
+    background: var(--dm-accent);
+}
+
+html[data-theme="dark"] .calendar-day.is-selected,
+html[data-theme="dark"] .calendar-day.is-selected:hover {
+    background: var(--dm-accent);
+    color: #10251b;
+    box-shadow: 0 8px 20px -8px var(--dm-accent);
+}
+
+html[data-theme="dark"] .calendar-day.is-selected .calendar-dot {
+    background: #10251b;
+}
+
+html[data-theme="dark"] .calendar-day:focus-visible {
+    outline-color: var(--dm-accent);
+}
+
+/* ===== Accent color themes (html[data-accent]) ===== */
+html[data-accent="violet"] {
+    --mint-brand: #7c3aed;
+    --mint-glow: rgba(124, 58, 237, 0.3);
+    --mint-card-bg: #f3effe;
+    --mint-card-border: #e4dafd;
+    --dm-accent: #c4b0ff;
+}
+
+html[data-accent="rose"] {
+    --mint-brand: #e11d48;
+    --mint-glow: rgba(225, 29, 72, 0.28);
+    --mint-card-bg: #fff0f3;
+    --mint-card-border: #ffdbe2;
+    --dm-accent: #ffa3b5;
+}
+
+html[data-accent="amber"] {
+    --mint-brand: #c76a05;
+    --mint-glow: rgba(199, 106, 5, 0.28);
+    --mint-card-bg: #fff6e6;
+    --mint-card-border: #fde7bf;
+    --dm-accent: #ffc56b;
+}
+
+html[data-accent="ocean"] {
+    --mint-brand: #2563eb;
+    --mint-glow: rgba(37, 99, 235, 0.28);
+    --mint-card-bg: #edf3ff;
+    --mint-card-border: #d6e3fe;
+    --dm-accent: #9cbcff;
+}
+
+
+html[data-accent] .btn-primary:hover {
+    background: color-mix(in srgb, var(--mint-brand) 88%, #000);
+}
+
+html[data-accent] .tasks-badge {
+    background: var(--mint-card-bg);
+}
+
+html[data-theme="dark"][data-accent] .tasks-badge {
+    background: var(--dm-hover);
+    color: var(--dm-accent);
+}
+
+html[data-theme="dark"][data-accent] .btn-primary:hover {
+    background: color-mix(in srgb, var(--dm-accent) 80%, #fff);
+}
+
+/* Accent picker in the header */
+.accent-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 4px;
+    padding: 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: #ffffff;
+}
+
+.accent-picker[hidden] {
+    display: none;
+}
+
+.site-header .accent-picker button.accent-swatch {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--swatch);
+    box-shadow: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-header .accent-picker button.accent-swatch:hover {
+    background: var(--swatch);
+    transform: scale(1.15);
+}
+
+.site-header .accent-picker button.accent-swatch[aria-checked="true"] {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--swatch);
+}
+
+.site-header .accent-picker button.accent-swatch:focus-visible {
+    outline: 2px solid var(--swatch);
+    outline-offset: 3px;
+}
+
+html[data-theme="dark"] .accent-picker {
+    background: var(--dm-surface);
+    border-color: var(--dm-border);
+}
+
+html[data-theme="dark"] .site-header .accent-picker button.accent-swatch,
+html[data-theme="dark"] .site-header .accent-picker button.accent-swatch:hover {
+    background: var(--swatch);
+    border: 0;
+}
+
+html[data-theme="dark"] .site-header .accent-picker button.accent-swatch[aria-checked="true"] {
+    box-shadow: 0 0 0 2px var(--dm-surface), 0 0 0 4px var(--swatch);
 }
