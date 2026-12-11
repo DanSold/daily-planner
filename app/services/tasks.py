@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Task
@@ -22,6 +22,26 @@ async def list_tasks_for_date(
         .order_by(Task.is_completed, Task.created_at, Task.id)
     )
     return list(result.scalars())
+
+
+async def count_tasks_by_date(
+    session: AsyncSession,
+    user_id: int,
+    start: date,
+    end: date,
+) -> dict[date, tuple[int, int]]:
+    """Return {date: (total, completed)} for the user's tasks in a date range."""
+    done_count = func.count().filter(Task.is_completed)
+    result = await session.execute(
+        select(Task.task_date, func.count(), done_count)
+        .where(
+            Task.user_id == user_id,
+            Task.task_date >= start,
+            Task.task_date <= end,
+        )
+        .group_by(Task.task_date)
+    )
+    return {task_date: (total, done) for task_date, total, done in result.all()}
 
 
 async def get_task(
