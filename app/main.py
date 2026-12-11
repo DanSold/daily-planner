@@ -8,7 +8,11 @@ from app.routers.auth import router as auth_router
 from app.routers.tasks import router as tasks_router
 from app.templating import BASE_DIR
 
+from app.error_handlers import register_error_handlers
+
 app = FastAPI(title="Daily Planner")
+
+register_error_handlers(app)
 
 app.mount(
     "/static",
@@ -27,8 +31,8 @@ async def handle_login_required(request: Request, exc: LoginRequired):
 
 @app.exception_handler(RequestValidationError)
 async def handle_validation_error(
-    request: Request,
-    exc: RequestValidationError,
+        request: Request,
+        exc: RequestValidationError,
 ) -> JSONResponse:
     errors = [
         {
@@ -45,3 +49,8 @@ async def handle_validation_error(
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+@app.get("/__test-500", include_in_schema=False)
+async def test_error_page():
+    raise RuntimeError("Local error-page test")

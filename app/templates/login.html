@@ -1,24 +1,109 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="card auth-card">
-    <h1>Log in</h1>
-    <p class="subtitle">Welcome back! Enter your credentials to open your planner.</p>
-
-    <form method="post" action="/login" class="form-stack">
-        <div class="form-group">
-            <label for="email">Email</label>
-            <input type="text" id="email" name="email" placeholder="test@example.com" required>
+<div class="auth-wrapper">
+    <section class="auth-card">
+        <div class="auth-header">
+            <h1 class="auth-title">Log in</h1>
+            <p class="auth-subtitle">Welcome back! Enter your credentials to open your planner.</p>
         </div>
 
-        <div class="form-group">
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="Enter your password" required>
+        {% if lockout_seconds and lockout_seconds > 0 %}
+        <div class="auth-lockout-banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <div>
+                <strong>Too many failed login attempts!</strong>
+                <p>Account is temporarily locked. Try again in: <span id="countdown" class="lockout-timer">--:--</span></p>
+            </div>
         </div>
+        {% elif error %}
+        <div class="auth-error-banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
 
-        <button type="submit" class="btn btn-primary">Log in</button>
-    </form>
+        <form method="post" action="/login" class="auth-form">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email"
+                       id="email"
+                       name="email"
+                       value="{{ form.email if form else '' }}"
+                       placeholder="test@example.com"
+                       required>
+            </div>
 
-    <p class="auth-switch">Don't have an account? <a href="/register">Register here</a></p>
-</section>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-btn">
+                Log in
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account? <a href="/register">Register here</a>
+        </p>
+    </section>
+</div>
+
+{% if lockout_seconds is defined and lockout_seconds > 0 %}
+<script>
+    let timeLeft = {{ lockout_seconds }};
+    const countdownEl = document.getElementById("countdown");
+    const submitBtn = document.querySelector(".auth-btn");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.5";
+        submitBtn.style.cursor = "not-allowed";
+    }
+    if (passwordInput) {
+        passwordInput.disabled = true;
+    }
+
+    function updateTimer() {
+        if (timeLeft <= 0) {
+            countdownEl.innerText = "00:00";
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = "1";
+                submitBtn.style.cursor = "pointer";
+            }
+            if (passwordInput) {
+                passwordInput.disabled = false;
+            }
+
+            window.location.reload();
+            return;
+        }
+
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        countdownEl.innerText =
+            String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
+        timeLeft--;
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+</script>
+{% endif %}
 {% endblock %}

@@ -21,7 +21,8 @@ database_url = URL.create(
 
 engine = create_async_engine(
     database_url,
-    pool_pre_ping=True,
+    pool_pre_ping=False,
+    pool_recycle=300,
 )
 
 SessionFactory = async_sessionmaker(

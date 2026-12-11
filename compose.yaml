@@ -23,10 +23,12 @@ services:
     build: .
     command: >
       sh -c "python -m alembic upgrade head &&
-      python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"
+      python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --reload"
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - .:/code
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -34,6 +36,7 @@ services:
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      WATCHFILES_FORCE_POLLING: "true"
     ports:
       - "127.0.0.1:8000:8000"
 

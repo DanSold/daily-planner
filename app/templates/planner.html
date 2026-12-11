@@ -1,52 +1,68 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="planner planner-wrap">
+<section class="planner">
   <div class="hero-eyebrow">A LITTLE FOCUS, EVERY DAY</div>
   <h1 class="hero-title">Your day, made simpler.</h1>
-  <p class="hero-subtitle">A little planning. A little progress. Room to breathe.</p>
+  <p class="hero-subtitle">Plan. Prioritize. Get more done.</p>
 
-  <!-- 日期导航 -->
   <div class="date-bar">
-    <div>
-      <div class="date-label">{{ "Today" if selected_date == today else "Selected Day" }}</div>
-      <div class="date-full">{{ selected_date.strftime("%A, %B %d, %Y") }}</div>
+    <div class="date-label-wrap">
+      <span class="date-label">Selected Day:</span>
+      <label class="date-picker-capsule">
+        <svg class="icon icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span class="date-text">{{ selected_date.strftime("%b %d, %Y") }}</span>
+        <svg class="icon icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+        <input type="date"
+               value="{{ selected_date.isoformat() }}"
+               onchange="window.location.href='/?date=' + this.value"
+               class="native-date-hidden">
+      </label>
     </div>
-    <nav class="date-nav">
-      <a class="btn" href="/?date={{ prev_date.isoformat() }}">&lt;</a>
-      <a class="btn" href="/">Today</a>
-      <a class="btn" href="/?date={{ next_date.isoformat() }}">&gt;</a>
+
+        <nav class="date-arrows">
+      {% if selected_date != today %}
+        <a class="btn-today" href="/" title="Go to today">Today</a>
+      {% endif %}
+      <a class="btn-arrow" href="/?date={{ prev_date.isoformat() }}" title="Previous day">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </a>
+      <a class="btn-arrow" href="/?date={{ next_date.isoformat() }}" title="Next day">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </a>
     </nav>
   </div>
 
-  <!-- 添加任务卡片 -->
   <div class="planner-card">
-    <div class="card-header">+ Add a task</div>
-    <form method="post" action="/tasks">
-      <div class="form-group">
-        <label for="title">Title</label>
-        <input type="text" id="title" name="title" maxlength="200" placeholder="What would you like to get done?" required>
-      </div>
-      <div class="form-footer">
-        <div class="form-group date-input-wrap" style="margin-bottom: 0;">
-          <label for="task_date">Date</label>
-          <input type="date" id="task_date" name="task_date" value="{{ selected_date.isoformat() }}" required>
-        </div>
-        <button type="submit" class="btn btn-primary">+ Add task</button>
-      </div>
+    <div class="card-header">New task</div>
+    <form method="post" action="/tasks" class="new-task-inline-form">
+      <input type="hidden" name="task_date" value="{{ selected_date.isoformat() }}">
+      <input type="text" id="title" name="title" maxlength="200" placeholder="What would you like to get done?" required>
+      <button type="submit" class="btn btn-primary">
+        <span class="btn-plus">+</span> Add task
+      </button>
     </form>
   </div>
 
-  <!-- 任务列表与完成统计 -->
   {% set total_tasks = tasks | length %}
   {% set completed_tasks = tasks | selectattr("is_completed") | list | length %}
 
   <div class="tasks-header">
     <div class="tasks-title-wrap">
       <span>Your tasks</span>
-      <span class="tasks-badge">{{ total_tasks }}</span>
+      <span class="tasks-badge">{{ completed_tasks }} completed</span>
     </div>
-    <div class="tasks-progress">{{ completed_tasks }} of {{ total_tasks }} completed</div>
   </div>
 
   {% if tasks %}
@@ -54,33 +70,53 @@
     {% for task in tasks %}
     <li class="task-item">
       <div class="task-left">
-        <form method="post" action="/tasks/{{ task.id }}/toggle" style="margin: 0;">
-          <button type="submit" class="btn">
-            {{ "✓" if task.is_completed else "○" }}
+        <form method="post" action="/tasks/{{ task.id }}/toggle" class="inline-form">
+          <button type="submit"
+                  class="task-toggle{% if task.is_completed %} is-done{% endif %}"
+                  aria-label="Toggle completed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
           </button>
         </form>
+
         <span class="task-title{% if task.is_completed %} task-done{% endif %}">
           {{ task.title }}
         </span>
       </div>
 
       <div class="task-actions">
-        <details>
-          <summary class="btn">Edit</summary>
-          <form method="post" action="/tasks/{{ task.id }}/edit" class="edit-inline">
+        <details class="task-edit">
+          <summary class="btn-action btn-edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+            Edit
+          </summary>
+          <form class="task-edit-form" method="post" action="/tasks/{{ task.id }}/edit">
             <input type="text" name="title" maxlength="200" value="{{ task.title }}" required>
-            <button type="submit" class="btn">Save</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
           </form>
         </details>
-        <form method="post" action="/tasks/{{ task.id }}/delete" style="margin: 0;">
-          <button type="submit" class="btn">Delete</button>
+
+        <form method="post" action="/tasks/{{ task.id }}/delete" class="inline-form">
+          <button type="submit" class="btn-action btn-delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            Delete
+          </button>
         </form>
       </div>
     </li>
     {% endfor %}
   </ul>
   {% else %}
-  <p>No tasks for this day yet.</p>
+  <div class="empty-state">
+    <p>No tasks for this day yet.</p>
+  </div>
   {% endif %}
 </section>
 {% endblock %}

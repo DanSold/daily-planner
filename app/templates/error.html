@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <section class="auth-card error-page" aria-labelledby="error-title">
+        <p class="error-page-code">{{ status_code }}</p>
+        <h1 id="error-title" class="auth-title">{{ heading }}</h1>
+        <p class="auth-subtitle">{{ message }}</p>
+        <a class="btn btn-primary" href="/">Back to home</a>
+    </section>
+</div>
+{% endblock %}
